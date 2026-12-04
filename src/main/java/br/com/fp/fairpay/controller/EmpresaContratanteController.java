@@ -8,37 +8,60 @@ package br.com.fp.fairpay.controller;
  *
  * @author sesi3dib
  */
-import br.com.fp.fairpay.model.EmpresaContratante;
-import br.com.fp.fairpay.repository.EmpresaContratanteRepository;
+import br.com.fp.fairpay.dto.EmpresaContratanteCreateDTO;
+import br.com.fp.fairpay.dto.EmpresaContratanteDTO;
+import br.com.fp.fairpay.service.EmpresaContratanteService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/empresas")
+@RequestMapping("/api/v1/empresas")
+@CrossOrigin(origins = "*")
 public class EmpresaContratanteController {
 
-    private final EmpresaContratanteRepository empresaRepository;
+    private final EmpresaContratanteService empresaService;
 
-    public EmpresaContratanteController(EmpresaContratanteRepository empresaRepository) {
-        this.empresaRepository = empresaRepository;
+    public EmpresaContratanteController(EmpresaContratanteService empresaService) {
+        this.empresaService = empresaService;
     }
 
     @GetMapping
-    public List<EmpresaContratante> listarTodas() {
-        return empresaRepository.findAll();
+    public ResponseEntity<List<EmpresaContratanteDTO>> listarTodas() {
+        return ResponseEntity.ok(empresaService.listarTodas());
     }
 
-    @GetMapping("/usuario/{usuarioId}")
-    public List<EmpresaContratante> listarPorUsuario(@PathVariable Long usuarioId) {
-        return empresaRepository.findByUsuarioId(usuarioId);
+    @GetMapping("/{id}")
+    public ResponseEntity<EmpresaContratanteDTO> buscarPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(empresaService.buscarPorId(id));
     }
 
     @PostMapping
-    public ResponseEntity<EmpresaContratante> criar(@RequestBody EmpresaContratante empresa) {
-        EmpresaContratante novaEmpresa = empresaRepository.save(empresa);
+    public ResponseEntity<EmpresaContratanteDTO> criar(@Valid @RequestBody EmpresaContratanteCreateDTO dto) {
+        EmpresaContratanteDTO novaEmpresa = empresaService.criar(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(novaEmpresa);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<EmpresaContratanteDTO> atualizar(@PathVariable Long id,
+                                                           @Valid @RequestBody EmpresaContratanteCreateDTO dto) {
+        return ResponseEntity.ok(empresaService.atualizar(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletar(@PathVariable Long id) {
+        empresaService.deletar(id);
+        return ResponseEntity.noContent().build();
     }
 }

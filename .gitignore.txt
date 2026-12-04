@@ -1,0 +1,6 @@
+/target/
+/.nbproject/
+/nbproject/
+*.class
+.DS_Store
+*.log

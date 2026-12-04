@@ -11,9 +11,11 @@ package br.com.fp.fairpay.repository;
 import br.com.fp.fairpay.model.EmpresaContratante;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-import java.util.List;
 
 @Repository
 public interface EmpresaContratanteRepository extends JpaRepository<EmpresaContratante, Long> {
-    List<EmpresaContratante> findByUsuarioId(Long usuarioId);
+
+    boolean existsByCnpj(String cnpj);
+
+    boolean existsByEmail(String email);
 }
